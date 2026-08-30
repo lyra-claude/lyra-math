@@ -1,0 +1,30 @@
+======================================================================
+ROUTE 1 (q-wedge) vs ROUTE 2 (closed form) cross-check
+======================================================================
+  e=2: 67/67 pass
+  e=3: 67/67 pass
+  e=4: 67/67 pass
+  TOTAL: 201/201 pass
+
+  All Route1 == Route2.  No mismatches.
+
+----------------------------------------------------------------------
+Answer-key internal check: Route2 abacus vs cell-based ribbons
+  abacus == cells for all cases.
+
+----------------------------------------------------------------------
+q=1 specialization check (both routes collapse to classical ribbon op)
+  201/201 pass (equal AND integer coeffs at q=1)
+
+----------------------------------------------------------------------
+R-stability check (larger R must give identical results)
+  e=2, lam=(3, 1): R=10 vs R=15  -> OK
+  e=3, lam=(2, 2, 1): R=13 vs R=18  -> OK
+  e=4, lam=(4, 2): R=16 vs R=21  -> OK
+  e=3, lam=(5, 3): R=16 vs R=21  -> OK
+  e=2, lam=(): R=6 vs R=11  -> OK
+  e=4, lam=(1, 1, 1, 1): R=14 vs R=19  -> OK
+
+======================================================================
+OVERALL: ALL CHECKS PASS
+======================================================================

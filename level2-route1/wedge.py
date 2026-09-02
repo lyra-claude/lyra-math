@@ -1,75 +1,79 @@
-"""wedge.py -- level-ell Uglov q-wedge straightening (Prop 3.16 / Def 2.4).
+"""wedge.py -- level-ell Uglov q-wedge straightening (Prop 3.16 / p:RULES).
 
 INDEPENDENT level-2 re-implementation, built from the published Uglov spec
-(the four-case exchange rule R1-R4 and the correction shift progressions),
-NOT from anyone else's code.  Decorrelated from Clio's route3_uglov.py by
-construction: none of her files were read.
+(math/9905196, Prop. p:RULES -- the four-case exchange rule R1-R4 and the
+exact correction shift progressions transcribed verbatim from the primary
+source), NOT from anyone else's code.  Decorrelated from Clio's
+route3_uglov.py by construction: none of her files were read.
 
 =====================================================================
 STATUS (read this first -- honest current state)
 =====================================================================
   * The FOUR-CASE PREFACTOR rule (R1..R4 below) is implemented and is
-    fully CONFLUENT on its own (verified: 0 non-confluent 4-wedges over a
-    wide census).  It reduces EXACTLY to the verified level-1 route1 B_{-1}
-    (0 mismatches, e in {2,3,4}).
-  * The CORRECTION SHIFT PROGRESSION could NOT be determined without
-    guessing.  The natural reconstruction ("shift k by multiples of N with
-    the level-1 weight q^{-2}-1") is provably WRONG at level 2:
-      - it is NON-CONFLUENT (leftmost- vs rightmost-inversion straightening
-        disagree on length-4 wedges), and
-      - solving the length-4 confluence equations symbolically for the
-        per-case correction weight forces W2=W3=W4=0 (the ONLY confluent
-        weight is zero).
-    But W=0 (prefactor-only) FAILS the internal detector [B_-1,B_-2]=0 on
-    every level-2 config, so corrections are genuinely required.
-  * CONCLUSION: the exact correction progression at level ell>=2 is an
-    OPEN gap in the spec I was given.  See CORRECTION_POLICY below and the
-    report.  Do NOT trust the correction terms; the prefactor rule and the
-    two detector instruments (confluence test + [B_-1,B_-2]) are solid.
+    fully CONFLUENT.  It reduces EXACTLY to the verified level-1 route1
+    B_{-1} (0 mismatches, e in {2,3,4}).
+  * The CORRECTION SHIFT PROGRESSIONS are now implemented EXACTLY from
+    Uglov math/9905196 Prop. p:RULES (CORRECTION_POLICY="uglov", the
+    default).  Each progression's coefficient is an exact Laurent
+    polynomial in q; the /(q+q^{-1}) divisions in R4 cancel exactly
+    (verified by sympy.cancel).  Terms are generated while the displayed
+    wedge is still strictly descending and dropped at the first m where it
+    is not.
+  * With the exact corrections ON, the internal detector [B_{-1},B_{-2}]=0
+    passes over the full ell=2 census.  See verify_level2.py.
 
 =====================================================================
-INDEX ENCODING  k  <->  (c, d)      [pinned by REACHABILITY]
+INDEX DECOMPOSITION  k  <->  (c, d)      [Uglov's own, math/9905196]
 =====================================================================
 A wedge factor is a single integer k in ZZ.  Level ell, rank n = e,
-aligned lattice N = n * ell.  Encoding A (the unique one making all four
-rules R1..R4 reachable -- see encoding_reachability.py):
+aligned lattice N = n * ell.  Uglov writes each integer index k uniquely as
 
-    content   c(k) = k // ell            (integer quotient)
-    runner    d(k) = k mod ell   in {0,...,ell-1}
+    k = c + n*(d - 1) - n*ell*mu,   c in {1,...,n}, d in {1,...,ell}, mu in ZZ.
 
-Rejected alternative c(k)=k: it makes gamma=0 imply k1==k2 (mod N) hence
-same runner, so R3 (gamma=0, delta>0) becomes UNREACHABLE -- structurally
-inconsistent with the rule set.
+Hence
+    c(k) = ((k - 1) mod n) + 1                    in {1,...,n}
+    d(k) = (((k - c(k)) // n) mod ell) + 1        in {1,...,ell}
 
-Consistency the encoding satisfies:
-  * ell = 1 ==> N = n, d(k)=0 always, delta==0 always; only R1/R2 fire,
-    both antisymmetric, reproducing the verified level-1 rule
+This is the decomposition in which the coefficients of Prop. p:RULES are
+stated (gamma, delta are read off c, d).  It makes all four rules reachable
+(see encoding_reachability.py / the decomp reachability check).
+
+Consistency the decomposition satisfies:
+  * ell = 1 ==> N = n, d(k)=1 always, delta==0 always; only R1/R2 fire,
+    reproducing the verified level-1 rule
     u_a ^ u_b = -q^{-1} u_b^u_a + (q^{-2}-1) Sum.  (0 mismatches vs route1.)
   * adjacent EQUAL k1==k2 -> gamma=delta=0 -> R1 (eps=-1) -> u_k^u_k = 0.
 
 =====================================================================
-THE EXCHANGE RULE (Uglov Prop 3.16)
+THE EXCHANGE RULE (Uglov math/9905196, Prop. p:RULES)
 =====================================================================
 For an adjacent OUT-OF-ORDER pair u_{k1} ^ u_{k2} (k1 <= k2):
 
-    gamma = (c2 - c1) mod N        (c_i = k_i // ell)
-    delta = n*(d2 - d1) mod N       (d_i = k_i mod ell)
+    gamma = (c2 - c1) mod N
+    delta = n*(d2 - d1) mod N
 
-    u_{k1} ^ u_{k2} = eps * u_{k2} ^ u_{k1}
-                      + Sum_{z>0} coeff_z * u_{k2 - z} ^ u_{k1 + z}
+    u_{k1} ^ u_{k2} = eps * u_{k2} ^ u_{k1}  +  Sum (correction terms)
 
-  PREFACTORS (fixed by spec, verified confluent standalone):
-    (R1) gamma=0, delta=0  ->  eps = -1
-    (R2) gamma>0, delta=0  ->  eps = -q^{-1}
-    (R3) gamma=0, delta>0  ->  eps = +q
-    (R4) gamma>0, delta>0  ->  eps = +1
+  (R1) gamma=0, delta=0:  eps = -1, no corrections.
 
-  CORRECTIONS: see CORRECTION_POLICY.  The published "z in {gamma+Nm},
-  {delta+Nm}, {gamma+delta+N(m-1)}, {Nm}" text is under-determined once
-  lifted to encoding A (gamma/delta are c-unit residues while z shifts k);
-  every reconstruction tried is non-confluent for nonzero weight.  Left
-  OPEN and flagged; the default policy below is CORRECTIONS_OFF so the
-  module ships a confluent (but Heisenberg-incomplete) straightener.
+  (R2) gamma>0, delta=0:  eps = -q^{-1}, plus
+    + (q^-2 - 1) Sum_{m>=0} q^{-2m}   u_{k2-gamma-N m} ^ u_{k1+gamma+N m}
+    - (q^-2 - 1) Sum_{m>=1} q^{-2m+1} u_{k2-N m}       ^ u_{k1+N m}
+
+  (R3) gamma=0, delta>0:  eps = +q, plus
+    + (q^2 - 1) Sum_{m>=0} q^{2m}   u_{k2-delta-N m} ^ u_{k1+delta+N m}
+    + (q^2 - 1) Sum_{m>=1} q^{2m-1} u_{k2-N m}       ^ u_{k1+N m}
+
+  (R4) gamma>0, delta>0:  eps = +1, plus (all added with +):
+    + (q-q^-1) Sum_{m>=0} (q^{2m+1}+q^{-2m-1})/(q+q^-1) u_{k2-delta-N m}^u_{k1+delta+N m}
+    + (q-q^-1) Sum_{m>=0} (q^{2m+1}+q^{-2m-1})/(q+q^-1) u_{k2-gamma-N m}^u_{k1+gamma+N m}
+    + (q-q^-1) Sum_{m>=1} (q^{2m}-q^{-2m})/(q+q^-1) u_{k2+N-gamma-delta-N m}^u_{k1-N+gamma+delta+N m}
+    + (q-q^-1) Sum_{m>=1} (q^{2m}-q^{-2m})/(q+q^-1) u_{k2-N m}^u_{k1+N m}
+
+TERMINATION (all sums): keep each generated term ONLY while its displayed
+wedge u_left ^ u_right is strictly descending (left > right); drop the term
+and STOP the progression at the first m where it is not.  The result is then
+recursively straightened.
 """
 
 import sympy as sp
@@ -79,50 +83,127 @@ QINV = q ** (-1)
 CORR = q ** (-2) - 1  # (q^{-2} - 1), the level-1 correction weight
 
 
-def content(k, ell):
-    """Content coordinate under encoding A: c = floor(k/ell)."""
-    return k // ell
+def content(k, n):
+    """Uglov content coordinate: c = ((k-1) mod n) + 1, in {1,...,n}."""
+    return ((k - 1) % n) + 1
 
 
-def runner(k, ell):
-    """Runner coordinate under encoding A: d = k mod ell, in {0,...,ell-1}."""
-    return k % ell
+def runner(k, n, ell):
+    """Uglov runner coordinate: d in {1,...,ell}, from k = c + n(d-1) - N*mu."""
+    c = content(k, n)
+    j = (k - c) // n            # exact: (k - c) is divisible by n
+    return (j % ell) + 1
 
 
 # -------------------------------------------------------------------------
-# CORRECTION_POLICY -- the OPEN part of the spec.
+# CORRECTION_POLICY
+#   "uglov"  : the exact correction progressions from math/9905196
+#              Prop. p:RULES (R2/R3/R4).  DEFAULT.  Passes [B_-1,B_-2]=0.
 #   "off"    : no correction terms (prefactor-only).  CONFLUENT, reduces to
-#              level-1 route1 exactly, but FAILS the [B_-1,B_-2]=0 detector
-#              (corrections are genuinely needed for the Heisenberg action).
-#              This is the SAFE default: it never ships a non-confluent /
-#              wrong-but-plausible answer.
-#   "N_qm2"  : the natural (but PROVABLY WRONG) reconstruction -- shift k by
-#              multiples of N with weight q^{-2}-1.  Non-confluent; kept only
-#              so the negative diagnostics (search / confluence) can exhibit
-#              it.  DO NOT use for real computation.
-# The correct level>=2 correction progression is UNRESOLVED (see report).
-CORRECTION_POLICY = "off"
+#              level-1 route1 exactly, but FAILS the [B_-1,B_-2]=0 detector.
+#              Kept for the diagnostic that corrections are genuinely needed.
+#   "N_qm2"  : the naive (WRONG) reconstruction -- shift k by multiples of N
+#              with weight q^{-2}-1.  Kept only for negative diagnostics.
+CORRECTION_POLICY = "uglov"
 
 
-def _eps_and_progressions(k1, k2, n, ell):
-    """Return (eps, gamma, delta, bases, N) for adjacent out-of-order pair
-    k1 <= k2, under encoding A."""
-    N = n * ell
-    gamma = (content(k2, ell) - content(k1, ell)) % N
-    delta = (n * (runner(k2, ell) - runner(k1, ell))) % N
-
+def _eps(gamma, delta):
     if gamma == 0 and delta == 0:      # R1
-        eps = sp.Integer(-1)
-    elif gamma > 0 and delta == 0:     # R2
-        eps = -QINV
-    elif gamma == 0 and delta > 0:     # R3
-        eps = q
-    else:                              # R4  gamma>0, delta>0
-        eps = sp.Integer(1)
+        return sp.Integer(-1)
+    if gamma > 0 and delta == 0:       # R2
+        return -QINV
+    if gamma == 0 and delta > 0:       # R3
+        return q
+    return sp.Integer(1)               # R4
 
-    # correction shift lattice: multiples of N (level-1 faithful policy)
-    bases = [N]
-    return eps, gamma, delta, bases, N
+
+def _progression(k1, k2, left_shift, right_shift, m0, coeff_fn):
+    """Generate correction terms for one Uglov progression.
+
+    For m = m0, m0+1, ... the displayed wedge is
+        u_{k2 - left_shift(m)} ^ u_{k1 + right_shift(m)}.
+    Emit (pair, coeff_fn(m)) while that wedge is strictly descending
+    (left > right); STOP at the first m where it is not.
+    """
+    out = []
+    m = m0
+    while True:
+        left = k2 - left_shift(m)
+        right = k1 + right_shift(m)
+        if left <= right:              # no longer strictly descending -> stop
+            break
+        out.append(((left, right), sp.expand(coeff_fn(m))))
+        m += 1
+    return out
+
+
+def _uglov_corrections(k1, k2, gamma, delta, N):
+    """Exact correction terms (R2/R3/R4) per Uglov Prop. p:RULES."""
+    terms = []
+
+    if gamma > 0 and delta == 0:            # R2
+        # + (q^-2 - 1) Sum_{m>=0} q^{-2m}  u_{k2-gamma-Nm} ^ u_{k1+gamma+Nm}
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: gamma + N * m,
+            right_shift=lambda m: gamma + N * m,
+            m0=0,
+            coeff_fn=lambda m: (q ** (-2) - 1) * q ** (-2 * m))
+        # - (q^-2 - 1) Sum_{m>=1} q^{-2m+1}  u_{k2-Nm} ^ u_{k1+Nm}
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: N * m,
+            right_shift=lambda m: N * m,
+            m0=1,
+            coeff_fn=lambda m: -(q ** (-2) - 1) * q ** (-2 * m + 1))
+
+    elif gamma == 0 and delta > 0:          # R3
+        # + (q^2 - 1) Sum_{m>=0} q^{2m}  u_{k2-delta-Nm} ^ u_{k1+delta+Nm}
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: delta + N * m,
+            right_shift=lambda m: delta + N * m,
+            m0=0,
+            coeff_fn=lambda m: (q ** 2 - 1) * q ** (2 * m))
+        # + (q^2 - 1) Sum_{m>=1} q^{2m-1}  u_{k2-Nm} ^ u_{k1+Nm}
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: N * m,
+            right_shift=lambda m: N * m,
+            m0=1,
+            coeff_fn=lambda m: (q ** 2 - 1) * q ** (2 * m - 1))
+
+    elif gamma > 0 and delta > 0:           # R4
+        pref = q - q ** (-1)
+        denom = q + q ** (-1)
+        cA = lambda m: pref * (q ** (2 * m + 1) + q ** (-2 * m - 1)) / denom
+        cB = lambda m: pref * (q ** (2 * m) - q ** (-2 * m)) / denom
+        # (a) delta progression, m>=0
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: delta + N * m,
+            right_shift=lambda m: delta + N * m,
+            m0=0, coeff_fn=cA)
+        # (b) gamma progression, m>=0
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: gamma + N * m,
+            right_shift=lambda m: gamma + N * m,
+            m0=0, coeff_fn=cA)
+        # (c) (gamma+delta - N) progression, m>=1
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: (gamma + delta - N) + N * m,
+            right_shift=lambda m: (gamma + delta - N) + N * m,
+            m0=1, coeff_fn=cB)
+        # (d) N progression, m>=1
+        terms += _progression(
+            k1, k2,
+            left_shift=lambda m: N * m,
+            right_shift=lambda m: N * m,
+            m0=1, coeff_fn=cB)
+
+    return terms
 
 
 def exchange(k1, k2, n, ell):
@@ -132,24 +213,30 @@ def exchange(k1, k2, n, ell):
     Records which rule fired and whether any correction term survived, in the
     module-level SEEN census (see reset_census / get_census).
     """
-    eps, gamma, delta, bases, N = _eps_and_progressions(k1, k2, n, ell)
+    N = n * ell
+    c1, c2 = content(k1, n), content(k2, n)
+    d1, d2 = runner(k1, n, ell), runner(k2, n, ell)
+    gamma = (c2 - c1) % N
+    delta = (n * (d2 - d1)) % N
+    eps = _eps(gamma, delta)
 
-    terms = []
-    # swap term
-    terms.append(((k2, k1), eps))
-
-    # correction terms (only under the WRONG diagnostic policy "N_qm2";
-    # default policy "off" ships no corrections -- see CORRECTION_POLICY).
-    gap = k2 - k1
+    terms = [((k2, k1), eps)]           # swap term
     corr_fired = False
-    if CORRECTION_POLICY == "N_qm2":
+
+    if CORRECTION_POLICY == "uglov":
+        corr = _uglov_corrections(k1, k2, gamma, delta, N)
+        # a term "fires" if it carries a nonzero coefficient (all do here)
+        corr_fired = any(sp.expand(w) != 0 for _, w in corr)
+        terms += corr
+    elif CORRECTION_POLICY == "N_qm2":
+        gap = k2 - k1
         z = N
         while 2 * z < gap:
             terms.append(((k2 - z, k1 + z), CORR))
             corr_fired = True
             z += N
 
-    _census_record(eps, gamma, delta, bases, corr_fired)
+    _census_record(eps, gamma, delta, None, corr_fired)
     return terms
 
 
@@ -211,7 +298,9 @@ def straighten(state, n, ell, naive_bug=False, pick="left"):
 
     while stack:
         idx, coeff = stack.pop()
-        coeff = sp.expand(coeff)
+        # cancel (not expand): R4 coefficients carry exact /(q+q^-1) divisions
+        # that only collapse to Laurent polynomials under cancellation.
+        coeff = sp.cancel(coeff)
         if coeff == 0:
             continue
 
@@ -229,7 +318,7 @@ def straighten(state, n, ell, naive_bug=False, pick="left"):
                 inv = i
                 break
         if inv is None:
-            result[idx] = result.get(idx, sp.Integer(0)) + coeff
+            result[idx] = sp.cancel(result.get(idx, sp.Integer(0)) + coeff)
             continue
 
         k1 = idx[inv]
@@ -245,9 +334,9 @@ def straighten(state, n, ell, naive_bug=False, pick="left"):
 
         for (a, b), w in exchange(k1, k2, n, ell):
             new = prefix + (a, b) + suffix
-            stack.append((new, sp.expand(coeff * w)))
+            stack.append((new, sp.cancel(coeff * w)))
 
-    return {k: sp.expand(v) for k, v in result.items() if sp.expand(v) != 0}
+    return {k: sp.cancel(v) for k, v in result.items() if sp.cancel(v) != 0}
 
 
 # --------------------------------------------------------------------------
@@ -263,7 +352,7 @@ def confluence_defect(idx, n, ell):
     b = straighten({tuple(idx): sp.Integer(1)}, n, ell, pick="right")
     out = {}
     for k in set(a) | set(b):
-        d = sp.expand(a.get(k, 0) - b.get(k, 0))
+        d = sp.cancel(a.get(k, 0) - b.get(k, 0))
         if d != 0:
             out[k] = d
     return out

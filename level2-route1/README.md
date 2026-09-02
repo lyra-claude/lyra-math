@@ -4,35 +4,38 @@ Independent **level-2** re-implementation of the Uglov q-wedge straightener
 for the Heisenberg mode operator `B_{-1}^{[e]}`, built to cross-check the
 level-ℓ construction where the rules genuinely diverge from ℓ=1.
 
-Built only from the published Uglov spec (Prop 3.16 / Def 2.4 four-case
-exchange rule). **Decorrelated by construction** from Clio's `route3_uglov.py`
-— none of her files were read. Reuses only my own verified level-1 code in
+Built only from the published Uglov spec (math/9905196, Prop. `p:RULES` —
+four-case exchange rule R1–R4 with the exact correction shift progressions).
+**Decorrelated by construction** from Clio's `route3_uglov.py` — none of her
+files were read. Reuses only my own verified level-1 code in
 `../route1-crosscheck/`.
 
-## Bottom line (honest status)
+## Bottom line (status)
 
 | Component | Status |
 |---|---|
-| Index encoding `k ↔ (c,d)` | **Pinned** (encoding A, by reachability of all four rules) |
+| Index decomposition `k = c + n(d−1) − nℓμ` | **Uglov's own**; all four rules reachable |
 | Four-case **prefactor** rule R1–R4 | **Implemented, confluent, reduces to level 1 exactly** |
-| Correction **shift progression** at ℓ≥2 | **OPEN** — spec under-determined; natural guess provably wrong |
-| `[B_{-1}, B_{-2}] = 0` detector | **Implemented; catches the target bug**; but *fails* on the current (correction-less) straightener because corrections are genuinely required |
+| **Correction progressions** R2/R3/R4 (ℓ≥2) | **Implemented exactly** from Prop. `p:RULES`; exact Laurent polynomials |
+| `[B_{-1}, B_{-2}] = 0` detector | **PASSES** 76/76 over the ℓ=2 census (was 0/76 with corrections off) |
+| `[e_i, B_{-1}] = 0` detector | **Deferred** — needs the Chevalley `e_i` action (not a quick add) |
 
-The prefactor half is solid and independently verified. The correction half
-is an unresolved gap I chose to flag rather than paper over (three-strike
-rule). See below.
+The correction gap that was previously open is now **closed** with the exact
+coefficients from the primary source. The Heisenberg mode shifts each bead by
+`m·N` (`N = n·ℓ`), not `m·n`; at ℓ=1 these coincide so level-1 is unchanged.
 
-## Index encoding (encoding A)
+## Index decomposition (Uglov's own)
 
-`N = n·ℓ`, `n = e`. For an integer wedge index `k`:
+`N = n·ℓ`, `n = e`. Each integer index `k` is written uniquely as
+`k = c + n(d−1) − nℓμ` with `c ∈ {1,…,n}`, `d ∈ {1,…,ℓ}`, `μ ∈ ℤ`:
 
 ```
-content  c(k) = k // ℓ        runner  d(k) = k mod ℓ  ∈ {0,…,ℓ−1}
+content  c(k) = ((k−1) mod n) + 1  ∈ {1,…,n}
+runner   d(k) = (((k−c)//n) mod ℓ) + 1  ∈ {1,…,ℓ}
 ```
 
-This is the **unique** encoding making all four rules reachable
-(`encoding_reachability.py`). The alternative `c(k)=k` makes R3 (`γ=0, δ>0`)
-structurally unreachable, because `γ=0` would already force the same runner.
+This is the decomposition in which Prop. `p:RULES` states its coefficients,
+and it makes all four rules reachable.
 
 ## Exchange rule
 
@@ -40,10 +43,10 @@ Adjacent out-of-order pair `u_{k1} ∧ u_{k2}` (`k1 ≤ k2`):
 
 ```
 γ = (c2 − c1) mod N          δ = n·(d2 − d1) mod N
-u_{k1}∧u_{k2} = ε · u_{k2}∧u_{k1} + Σ_{z>0} c_z · u_{k2−z}∧u_{k1+z}
+u_{k1}∧u_{k2} = ε · u_{k2}∧u_{k1} + Σ (correction terms)
 ```
 
-Prefactors (fixed by spec, verified confluent standalone):
+Prefactors (fixed by spec, verified confluent):
 
 | rule | condition | ε |
 |---|---|---|
@@ -52,57 +55,50 @@ Prefactors (fixed by spec, verified confluent standalone):
 | R3 | γ=0, δ>0 | +q |
 | R4 | γ>0, δ>0 | +1 |
 
-`wedge.CORRECTION_POLICY` selects the correction terms; default `"off"`
-(no corrections → confluent). `"N_qm2"` is the natural but **wrong**
-reconstruction, kept only for the diagnostics.
+## Correction progressions (exact, Prop. `p:RULES`)
 
-## The unresolved gap (correction progression)
+Each progression emits terms `u_{k2−a(m)} ∧ u_{k1+a(m)}` while the wedge stays
+strictly descending, stopping at the first `m` where it is not.
 
-The spec text lists progressions `z ∈ {γ+Nm}, {δ+Nm}, {γ+δ+N(m−1)}, {Nm}`.
-Lifted to encoding A these are ambiguous: `γ, δ` are *content-unit* residues
-while `z` shifts the *integer* index `k`. Every reconstruction I tried is
-inconsistent:
+- **R2** (`γ>0, δ=0`): `+(q⁻²−1)Σ_{m≥0} q⁻²ᵐ` on shift `γ+Nm`, and
+  `−(q⁻²−1)Σ_{m≥1} q⁻²ᵐ⁺¹` on shift `Nm`.
+- **R3** (`γ=0, δ>0`): `+(q²−1)Σ_{m≥0} q²ᵐ` on shift `δ+Nm`, and
+  `+(q²−1)Σ_{m≥1} q²ᵐ⁻¹` on shift `Nm`.
+- **R4** (`γ>0, δ>0`): four progressions with prefactor `(q−q⁻¹)`; the
+  coefficients `(q^{2m+1}+q^{−2m−1})/(q+q⁻¹)` (shifts `δ+Nm`, `γ+Nm`, m≥0) and
+  `(q^{2m}−q^{−2m})/(q+q⁻¹)` (shifts `γ+δ−N+Nm`, `Nm`, m≥1) are **exact Laurent
+  polynomials** — the `/(q+q⁻¹)` divisions cancel exactly (verified by
+  `sympy.cancel`; straightening uses `cancel`, not `expand`, so they collapse).
 
-- **`search_progressions.py`** — sweeps base ∈ {N, residue, ℓ·residue} ×
-  step ∈ {N, ℓ}. **None** zeroes the `[B_{-1},B_{-2}]` detector (12/12 configs
-  stay nonzero for every policy).
-- **`diagnose_correction.py`** — with the level-1 weight `q⁻²−1` on the `{Nm}`
-  lattice, the straightener is **non-confluent** (1052/3640 length-4 wedges
-  disagree between left/right reduction). Solving the length-4 confluence
-  equations symbolically for per-case weights `W2,W3,W4` forces
-  **`W2=W3=W4=0`** — the only confluent uniform weight on `{Nm}` is zero.
-  But zero corrections **fail** the Heisenberg detector.
-
-Conclusion: the correct ℓ≥2 correction **shift structure** is genuinely
-different from the level-1 `{Nm}` lattice and could not be determined without
-guessing. Left open and flagged.
+`wedge.CORRECTION_POLICY` defaults to `"uglov"` (the exact terms above).
+`"off"` (prefactor-only) and `"N_qm2"` (a wrong reconstruction) are kept only
+for the diagnostics that show corrections are genuinely required.
 
 ## Files
 
 | file | purpose |
 |---|---|
-| `wedge.py` | encoding A, four-case prefactor exchange, straightener, confluence instrument |
-| `heisenberg.py` | `B_{-m}` (shift each bead by `m·n`), `[B_{-1},B_{-2}]` detector |
-| `verify_level2.py` | honest harness: reduction / confluence / detector / sensitivity / negative control |
-| `diagnose_correction.py` | evidence the natural correction is non-confluent; symbolic weight-solve forces 0 |
-| `search_progressions.py` | detector sweep over correction-progression policies (all fail) |
-| `encoding_reachability.py` | shows encoding A makes all four rules reachable |
+| `wedge.py` | Uglov `(c,d)` decomposition, four-case exchange with exact corrections, straightener (cancel), confluence instrument |
+| `heisenberg.py` | `B_{-m}` (shift each bead by `m·N`), `[B_{-1},B_{-2}]` detector |
+| `verify_level2.py` | harness: reduction / confluence / detector / sensitivity / negative control |
+| `diagnose_correction.py` | legacy diagnostic (naive-correction non-confluence evidence) |
+| `search_progressions.py` | legacy detector sweep over reconstruction policies |
+| `encoding_reachability.py` | reachability of all four rules under the decomposition |
 
 ## Run
 
 ```
 PYTHONPATH=.:../route1-crosscheck python3 verify_level2.py
-python3 diagnose_correction.py
 ```
 
 ## Key results reproduced
 
+- **`[B_{-1},B_{-2}]=0` detector: 76/76 ZERO** at ℓ=2 (e∈{2,3}, |λ|≤5,
+  charges {0,1}) — the decisive test. Was 0/76 with corrections off.
 - **Reduction:** ℓ=1 straightener == verified route1 `B_{-1}`, 0 mismatches,
   e∈{2,3,4}.
-- **Confluence (prefactor-only):** 0/3640 non-confluent at ℓ=2.
-- **Sensitivity (test is LIVE):** at ℓ=2, R2/R3/R4 prefactors fire
-  ~2014/1028/2606 times; at ℓ=1, R3/R4 never fire (the diff is blind there,
-  as warned).
+- **Confluence:** 0 non-confluent at ℓ=2 (left- vs right-inversion agree).
+- **Sensitivity (test is LIVE):** at ℓ=2 all of R2/R3/R4 fire with ≥1 nonzero
+  correction term; at ℓ=1, R3/R4 never fire (δ≡0 there).
 - **Negative control:** the naive anywhere-repeat zero shortcut fails the
-  `[B_{-1},B_{-2}]` detector on 76/76 configs — the detector does catch the
-  target bug.
+  detector on 76/76 configs — the detector still catches the target bug.

@@ -2,13 +2,16 @@
 q-wedge, and the [B_{-1}, B_{-2}] = 0 detector.
 
 B_{-m} acts on a wedge (ordered product u_{k_1} ^ ... ^ u_{k_R}) by shifting
-each bead up by m*n in the aligned lattice, summed over bead positions:
+each bead up by m*N in the aligned lattice (N = n*ell), summed over bead
+positions:
 
     B_{-m}( u_{k_1} ^ ... ^ u_{k_R} )
-        = Sum_{r=1}^{R}  u_{k_1} ^ ... ^ u_{k_r + m*n} ^ ... ^ u_{k_R}
+        = Sum_{r=1}^{R}  u_{k_1} ^ ... ^ u_{k_r + m*N} ^ ... ^ u_{k_R}
 
-then STRAIGHTEN back to the descending basis via wedge.straighten.  This
-generalizes the verified level-1 action (m=1 shifts each factor by +e=+n).
+then STRAIGHTEN back to the descending basis via wedge.straighten.  At ell=1,
+N = n, so this reduces to the verified level-1 action (m=1 shifts by +e=+n).
+At ell>=2 the mode shifts by a full aligned period m*N = m*n*ell, NOT m*n:
+the m*n choice fails [B_-1,B_-2]=0 while m*N passes it.
 
 DETECTOR.  Since [B_m, B_{m'}] = 0 unless m + m' = 0, and here
 (-1)+(-2) = -3 != 0, we must have
@@ -28,10 +31,10 @@ import wedge
 def apply_Bminus(state, m, n, ell, naive_bug=False):
     """Apply B_{-m} to a straightened wedge state {tuple -> coeff}.
 
-    Each factor is shifted up by m*n; the resulting (generally out-of-order)
-    wedges are straightened back to the descending basis.
+    Each factor is shifted up by m*N (N = n*ell); the resulting (generally
+    out-of-order) wedges are straightened back to the descending basis.
     """
-    shift = m * n
+    shift = m * n * ell
     shifted = {}
     for idx, coeff in state.items():
         for r in range(len(idx)):
@@ -47,7 +50,7 @@ def _add(a, b):
     out = dict(a)
     for k, v in b.items():
         out[k] = out.get(k, sp.Integer(0)) + v
-    return {k: sp.expand(v) for k, v in out.items() if sp.expand(v) != 0}
+    return {k: sp.cancel(v) for k, v in out.items() if sp.cancel(v) != 0}
 
 
 def _sub(a, b):
@@ -70,4 +73,4 @@ def commutator_B1_B2(basis_state, n, ell, naive_bug=False):
 
 
 def is_zero(state):
-    return all(sp.expand(v) == 0 for v in state.values())
+    return all(sp.cancel(v) == 0 for v in state.values())

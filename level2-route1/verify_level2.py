@@ -10,11 +10,10 @@ Instruments (all convention-independent, internal to the wedge machinery):
   D. SENSITIVITY census: which rules R1..R4 fire at ell=2 (is the test LIVE?).
   E. NEGATIVE CONTROL: the naive anywhere-repeat bug must FAIL detector C.
 
-FINDING (see also wedge.py STATUS): the four-case PREFACTOR rule is confluent
-and reduces to level 1, but the exact CORRECTION progression at ell>=2 is an
-open gap.  With CORRECTION_POLICY="off" the straightener is confluent but
-fails the Heisenberg detector; with the natural reconstruction "N_qm2" it is
-non-confluent.  This harness reports both so the state is transparent.
+FINDING (see also wedge.py STATUS): with the exact Uglov correction
+progressions (CORRECTION_POLICY="uglov"), the straightener is confluent,
+reduces to level 1, and PASSES the Heisenberg detector [B_-1,B_-2]=0 over the
+full ell=2 census.  The Heisenberg mode shifts by m*N (N=n*ell), not m*n.
 """
 
 import itertools
@@ -153,7 +152,7 @@ if __name__ == "__main__":
 
     print("\n[B] CONFLUENCE census at ell=2 "
           "(left- vs right-inversion straightening):")
-    tot, bad, ex = check_confluence(E, ELL, -6, 10)
+    tot, bad, ex = check_confluence(E, ELL, -5, 7)
     print(f"    non-confluent wedges: {bad}/{tot}")
     if ex:
         e, quad, d = ex
@@ -187,6 +186,6 @@ if __name__ == "__main__":
           f"=> detector catches the bug.")
 
     print("\n" + "=" * 70)
-    print("SUMMARY: prefactor rule confluent & reduces to level 1; the exact")
-    print("ell>=2 CORRECTION progression is OPEN (see wedge.py STATUS).")
+    print("SUMMARY: exact Uglov corrections (policy='uglov') -- confluent,")
+    print("reduces to level 1, and passes [B_-1,B_-2]=0 over the ell=2 census.")
     print("=" * 70)

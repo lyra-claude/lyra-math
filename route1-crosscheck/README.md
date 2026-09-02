@@ -75,3 +75,23 @@ Checks, for `e ∈ {2,3,4}` and every partition `λ` with `|λ| ≤ 8` (67 parti
 ## Result
 
 All 201 cases pass on every check.
+
+## Route 1 direct output (`results-table-route1.txt`)
+
+`results-table.txt` was emitted from `route2.py` (the closed-form answer key),
+so Route 1's output had never itself been written to disk and diffed. To close
+that gap, `dump_results_table_route1.py` emits Route 1's **own** table
+(`results-table-route1.txt`) from `route1.py` (the q-wedge / straightening
+construction), in the identical format.
+
+`results-table-route1.txt` was then compared against `results-table.txt`
+(Route 2) coefficient-by-coefficient as canonical Laurent polynomials in `q`,
+two-sided over the union of `mu` supports (a missing entry fails like a spurious
+one). Result: **201/201 blocks match, 818/818 coefficient entries match**, no
+`mu` present on only one side. Route 1 now sits directly on one side of a diff.
+
+Regenerate:
+
+```
+python3 dump_results_table_route1.py
+```

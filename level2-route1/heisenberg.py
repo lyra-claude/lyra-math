@@ -10,8 +10,11 @@ positions:
 
 then STRAIGHTEN back to the descending basis via wedge.straighten.  At ell=1,
 N = n, so this reduces to the verified level-1 action (m=1 shifts by +e=+n).
-At ell>=2 the mode shifts by a full aligned period m*N = m*n*ell, NOT m*n:
-the m*n choice fails [B_-1,B_-2]=0 while m*N passes it.
+At ell>=2 the mode shifts by a full aligned period m*N = m*n*ell, NOT m*n.
+The m*N normalization is Uglov's DEFINITION of the mode operator B_m (eq
+(e:Bo), cbf4.tex:997) -- not a tuned choice. That [B_-1,B_-2]=0 passes with
+m*N and fails with m*n is a downstream CONSISTENCY CHECK confirming this
+definition is implemented correctly, not the reason m*N was chosen.
 
 DETECTOR.  Since [B_m, B_{m'}] = 0 unless m + m' = 0, and here
 (-1)+(-2) = -3 != 0, we must have

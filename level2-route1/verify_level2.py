@@ -13,7 +13,11 @@ Instruments (all convention-independent, internal to the wedge machinery):
 FINDING (see also wedge.py STATUS): with the exact Uglov correction
 progressions (CORRECTION_POLICY="uglov"), the straightener is confluent,
 reduces to level 1, and PASSES the Heisenberg detector [B_-1,B_-2]=0 over the
-full ell=2 census.  The Heisenberg mode shifts by m*N (N=n*ell), not m*n.
+full ell=2 census.  The Heisenberg mode shifts by m*N (N=n*ell): this is
+Uglov's DEFINITION of B_m (eq (e:Bo), cbf4.tex:997), not a tuned choice.
+The detector PASSING with m*N (and failing with m*n) is a downstream
+CONSISTENCY CHECK confirming that definition is implemented correctly, not
+the reason m*N was chosen.
 """
 
 import itertools

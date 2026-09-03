@@ -24,6 +24,21 @@ The correction gap that was previously open is now **closed** with the exact
 coefficients from the primary source. The Heisenberg mode shifts each bead by
 `m·N` (`N = n·ℓ`), not `m·n`; at ℓ=1 these coincide so level-1 is unchanged.
 
+The `m·N` normalization is **not tuned**: it is Uglov's own definition of the
+mode operator `B_m`, eq. `(e:Bo)` in the primary source (`cbf4.tex:997`). We
+adopt it directly. The `[B_{-1},B_{-2}]=0` detector — which passes with `m·N`
+and fails with `m·n` — is therefore a downstream **consistency check**
+confirming we implemented Uglov's definition correctly; it is *not* the reason
+we chose `m·N`. The definition comes first (Uglov); the detector is confirmation.
+
+**Unconditional commutativity on `Λ^r`.** On the space `Λ^r` where we actually
+compute, the center `Z` of the affine Hecke algebra is commutative, so *all*
+the `B_m` commute with one another unconditionally — `[B_{-i},B_{-j}]=0` for all
+`i,j` (`cbf4.tex:995,1187`); this does not rely on the semi-infinite statement.
+That gives additional **free, untuned** detectors beyond `[B_{-1},B_{-2}]`,
+e.g. `[B_{-1},B_{-3}]=0` and `[B_{-2},B_{-3}]=0`. These are confirmed on a small
+census (4/4); a wider sweep is pending.
+
 ## Index decomposition (Uglov's own)
 
 `N = n·ℓ`, `n = e`. Each integer index `k` is written uniquely as
